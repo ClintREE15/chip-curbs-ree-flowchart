@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chip Curbs and Rare Earths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: graphics-desk briefing, factual, every box sourced to news reports to 1 Dec 2026.
+   IDEA: a circuit board tilted on the desk; policy, Nvidia, markets and China's REE levers sit as raised chips wired together.
+   PICTURE: a draggable 3D board with five lanes, animated traces, click a chip for facts and sources.
+   COLOUR and TYPE: white board, ink, signal green for US policy, red for China's levers; Space Grotesk + Inter.
+   LAYOUT: finding as title, board as the main picture, detail panel beside it, then the data-centre/REE explainer. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#eef4f0);--mute:light-dark(#5b6168,#9fb0a7);
+--board:light-dark(#eafaf2,#0d1f16);--card:light-dark(#ffffff,#13281d);--line:light-dark(#c9e6d6,#22412f);
+--us:#00a862;--nv:light-dark(#0b0b10,#d9e2dc);--mk:#3f6bd8;--cn:#d2413a;--dc:#b07a12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,50px);max-width:24ch}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:14px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:17px;color:var(--mute);max-width:68ch;margin:14px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.stats b{display:block;font:700 clamp(22px,2.6vw,30px) "Space Grotesk",sans-serif}
+.stats span{font-size:13px;color:var(--mute)}
+.stage-band{background:var(--us);padding:18px max(3vw,10px) 26px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;max-width:1400px;margin:0 auto}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;color:#fff;font-size:14px}
+.tools button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.tools button[aria-pressed=true]{background:#fff;color:#0b0b10}
+.tools button:focus-visible,.node:focus-visible{outline:3px solid #ffd84d;outline-offset:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-left:auto}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid #fff}
+.viewport{position:relative;height:var(--vh,640px);perspective:1800px;overflow:hidden;border-radius:14px;background:light-dark(#0e8f55,#06100b);cursor:grab;touch-action:none}
+.viewport:active{cursor:grabbing}
+.scaler{position:absolute;left:50%;top:50%;width:1180px;height:960px;transform-style:preserve-3d}
+.board{position:absolute;inset:0;background:var(--board);border-radius:18px;transform-style:preserve-3d;transition:transform .5s ease;
+box-shadow:0 40px 80px rgba(0,0,0,.35)}
+.board.drag{transition:none}
+.board svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lane{position:absolute;top:14px;font:700 13px "Space Grotesk",sans-serif;letter-spacing:.02em;padding:5px 10px;border-radius:6px;color:#fff}
+.node{position:absolute;width:250px;padding:10px 12px 11px;background:var(--card);border-radius:10px;border:1.5px solid var(--line);
+border-left:6px solid var(--c);transform:translateZ(26px);transform-style:preserve-3d;cursor:pointer;text-align:left;font:inherit;color:inherit;
+box-shadow:0 10px 0 -2px color-mix(in srgb,var(--c) 55%,#000),0 18px 24px rgba(0,0,0,.18);transition:transform .25s,box-shadow .25s}
+.node:hover,.node.on{transform:translateZ(46px);box-shadow:0 14px 0 -2px color-mix(in srgb,var(--c) 55%,#000),0 26px 30px rgba(0,0,0,.25)}
+.node .d{font-size:12px;font-weight:600;color:var(--c)}
+.node .t{display:block;font:700 15px/1.2 "Space Grotesk",sans-serif;margin:2px 0 3px}
+.node .s{display:block;font-size:13px;line-height:1.35;color:var(--mute)}
+.edge{fill:none;stroke-width:2.4;opacity:.55}
+.edge.flow{stroke-dasharray:7 7;animation:run 1.2s linear infinite}
+.edge.hi{opacity:1;stroke-width:3.6}
+.edge.dim{opacity:.12}
+@keyframes run{to{stroke-dashoffset:-14}}
+@media(prefers-reduced-motion:reduce){.edge.flow{animation:none}.board,.node{transition:none}}
+.elabel{font:600 11px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--board);stroke-width:4px}
+.panel{background:var(--bg);border-radius:14px;padding:18px 18px 20px;max-height:var(--vh,640px);overflow:auto;margin-top:54px}
+@media(max-width:1000px){.panel{margin-top:0;max-height:none}}
+.panel .d{font-size:13px;font-weight:600}
+.panel h3{font-size:22px;margin:4px 0 10px}
+.panel ul{padding-left:18px;margin:0 0 12px}.panel li{margin-bottom:7px;font-size:15px}
+.panel .src{font-size:13px;border-top:1px solid var(--line);padding-top:10px}
+.panel .src a{display:block;color:var(--ink);margin:4px 0;overflow-wrap:anywhere}
+.hint{font-size:13px;color:#eafaf2;margin-top:8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px}
+.cols p{margin:0 0 10px}
+.parts{display:grid;gap:0;margin-top:8px}
+.parts div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.parts div b{font-family:"Space Grotesk",sans-serif}
+@media(max-width:600px){.parts div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+.note a{color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Chip curbs now ripple from Washington to Kuala Lumpur, Tel Aviv and Beijing's rare earth desk</h1>
+<p class="lede">A news-only map of how US export controls shape Nvidia's pipeline, why shipments to China and four Southeast Asian countries have stopped, where 200,000+ chips are going instead, and how China has used rare earths in reply. Every box links to the reports behind it. Nothing here is a forecast.</p>
+<div class="stats">
+<div><b>$2.4B</b><span>Nvidia licensed Hopper sales to China in Q3, now halted</span></div>
+<div><b>~600,000</b><span>H200 chips reported held in Hong Kong</span></div>
+<div><b>4 + Brazil</b><span>countries needing US licences since 19 Nov</span></div>
+<div><b>200,000+</b><span>Nvidia GPUs planned for Israel by 2030</span></div>
+<div><b>10 Jan 2027</b><span>China's REE control suspension now ends</span></div>
+</div>
+</div></header>
+
+<section class="stage-band">
+<div class="grid">
+<div>
+<div class="tools" role="toolbar" aria-label="View controls">
+<button id="b3d" aria-pressed="true">3D view</button>
+<button id="bflat" aria-pressed="false">Flat view</button>
+<button id="bspin">Rotate 45°</button>
+<span class="legend">
+<span><i style="background:var(--us)"></i>US policy</span>
+<span><i style="background:#0b0b10"></i>Nvidia pipeline</span>
+<span><i style="background:var(--mk)"></i>Markets</span>
+<span><i style="background:var(--cn)"></i>China's response</span>
+<span><i style="background:var(--dc)"></i>Data centre and REE</span>
+</span>
+</div>
+<div class="viewport" id="vp"><div class="scaler" id="sc"><div class="board" id="bd"><svg id="sv"></svg></div></div></div>
+<div class="hint">Drag to turn the board. Click any chip to light up its links and read the facts and sources.</div>
+</div>
+<aside class="panel" id="pn" aria-live="polite"></aside>
+</div>
+</section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>How Nvidia chips work inside a data centre</h2>
+<p>Nvidia GPUs such as Hopper (H20, H200), Blackwell and Rubin are the accelerators that train and run AI models. They are built by TSMC, then packed into servers by partners such as Dell and Supermicro, and racked by hyperscalers and "neoclouds" (Crusoe, Nebius and others) that rent the compute to AI labs.</p>
+<p>That rental model is why export rules now target data centres, not just chips. Chinese developers were reported to be reaching top Nvidia hardware remotely through Southeast Asian facilities, which the 19 November BIS rule now requires a licence for.</p>
+</div>
+<div>
+<h2>Where rare earths come in</h2>
+<div class="parts">
+<div><b>Cooling</b><span>Fans and liquid-cooling pumps run on NdFeB magnet motors, often with Dy and Tb for heat stability. Cooling is roughly 20% of a facility's power cost.</span></div>
+<div><b>Storage</b><span>Hard drives position read/write heads with NdFeB magnets in the actuator.</span></div>
+<div><b>Backup power</b><span>UPS and backup systems also use rare earth materials.</span></div>
+<div><b>Chipmaking</b><span>China's Oct 2025 rules reached rare earth inputs for 14nm-and-below chips and 256-layer memory, including polishing media used in fabs.</span></div>
+<div><b>Scale</b><span>The IEA expects AI data centres to take about 3% of magnet rare earths by 2030; China does about 90% of processing and magnet making.</span></div>
+</div>
+</div>
+</div>
+<div class="wrap"><p class="note">Compiled from news reports published up to 1 December 2026. Reported but unconfirmed items (such as the Southeast Asia pause, which Nvidia had not announced) are labelled as reported. Lead sources: <a href="https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia/">TechCrunch</a>, <a href="https://www.timesofisrael.com/nvidia-and-partners-to-deploy-over-200000-ai-chips-at-data-centers-in-israel-by-2030/">Times of Israel</a>, <a href="https://bdnews24.com/business/pyentjtvr9">bdnews24 / Reuters</a>, <a href="https://www.mining.com/?p=1210710">Mining.com</a>.</p></div>
+</section>
+
+<script>
+{
+const C={us:'var(--us)',nv:'var(--nv)',mk:'var(--mk)',cn:'var(--cn)',dc:'var(--dc)'};
+const lanes=[['US policy',25,'us'],['Nvidia pipeline',315,'nv'],['Where chips go',605,'mk'],["China's REE lever",895,'cn']];
+const N=[
+{id:'a1',l:'us',x:25,y:56,d:'2023 to Apr 2025',t:'US caps chips for China',s:'H20 built to fit 2023 rules; even "compliant" chips banned Apr 2025',
+f:['Nvidia designed the H20 to sit inside 2023 US limits for China.','In April 2025 the administration banned even these "compliant" chips as tariffs rose.','Chinese firms responded by ramping domestic chip research.'],
+src:[['Built In: how the US controls Nvidia exports','https://builtin.com/articles/trump-lifts-ai-chip-ban-china']]},
+{id:'a2',l:'us',x:25,y:218,d:'Dec 2025 to Jan 2026',t:'H200 cleared for China, with strings',s:'US takes 25% cut; China capped at 50% of US volumes',
+f:['Commerce approved H200 sales to vetted Chinese customers; the US takes a 25% cut (CNBC via TechCrunch).','Chips must pass third-party lab testing; China cannot receive more than 50% of US sales volumes; no military use.','Reuters reported approvals for 10 Chinese firms including Alibaba, Tencent and ByteDance.','Blackwell and Rubin stay banned for China.'],
+src:[['NBC News: US approves H200 exports with conditions','https://www.nbcnews.com/world/asia/us-approves-nvidia-h200-chip-exports-china-conditions-rcna253948'],['TechCrunch: Commerce approves H200 exports','https://techcrunch.com/2025/12/08/department-of-commerce-may-approve-nvidia-h200-chip-exports-to-china'],['Digg summary of Reuters reporting','https://digg.com/ai/mlz2gayc']]},
+{id:'a3',l:'us',x:25,y:396,d:'16 to 19 Nov 2026',t:'BIS remote-access rule',s:'Licences for Malaysia, Singapore, Thailand, Indonesia, Brazil',
+f:['Interim final rule "Addressing Remote Access to Advanced Semiconductors" in force from 19 November.','Advanced chips to Indonesia, Malaysia, Singapore, Thailand and Brazil now need a licence; US-headquartered buyers are exempt with reporting.','Data centres anywhere that supply large compute to China- or Macau-headquartered firms are barred without a licence.','Existing operators have 90 days (to about 17 Feb 2027); in-transit shipments can finish by 21 Dec 2026.','Same day, TSMC reportedly suspended some advanced orders from Chinese designers.'],
+src:[['NBC News: US closes the loophole','https://www.nbcnews.com/tech/tech-news/us-closes-loophole-let-chinese-companies-use-top-ai-chips-rcna609634'],['i10x analysis of the rule timeline','https://i10x.ai/news/analysis-ai-chip-export-rule-southeast-asia-nvidia-servers'],['Asia Times: smuggled chips spur curbs','https://asiatimes.com/2026/12/smuggled-nvidia-chips-spur-us-curbs-fueling-chinas-ai-crunch/'],['TECHi: rule spares US buyers','https://www.techi.com/nvidia-southeast-asia-server-pause-commerce-chip-rule-entity-list/']]},
+{id:'a4',l:'us',x:25,y:590,d:'23 Nov 2026',t:'7 firms added to Entity List',s:'Megaspeed, Speedmatrix, Alibaba-owned Apex',
+f:['Seven entities in Malaysia, Singapore and Thailand were added to the US Entity List.','They include Singapore cloud provider Megaspeed International, its Malaysian unit Speedmatrix, and Alibaba-owned Apex Enterprise Solutions.'],
+src:[['CloudComputing News: restrictions target SE Asia cloud','https://www.cloudcomputing-news.net/news/us-chip-restrictions-southeast-asia-cloud-computing/']]},
+{id:'b1',l:'nv',x:315,y:56,d:'Fabrication',t:'TSMC builds the chips',s:'Reportedly paused some Chinese designer orders on 19 Nov',
+f:['Nvidia GPUs are manufactured by TSMC.','On 19 November TSMC reportedly suspended some previously permitted advanced orders from Chinese designers; affected customers now need US licences for 16nm-or-better chips.'],
+src:[['Asia Times: TSMC shuts the door','https://asiatimes.com/2026/12/smuggled-nvidia-chips-spur-us-curbs-fueling-chinas-ai-crunch/']]},
+{id:'b2',l:'nv',x:315,y:218,d:'Product line',t:'Nvidia GPUs',s:'Hopper (H20, H200) for licensed China sales; Blackwell and Rubin elsewhere',
+f:['H200 is the full Hopper chip, about a generation behind Blackwell.','Nvidia guided about $130B Q4 revenue with no China data-centre sales included; Rubin backlog is cited as offsetting the loss.','Interim CEO Colette Kress ran the 17 Nov earnings call; Huang was later reported reinstated before the 26 Nov pause.'],
+src:[['Fox Business: Nvidia halts China shipments','https://www.foxbusiness.com/fox-news-tech/nvidia-halts-china-ai-chip-shipments-despite-us-approval'],['PC Gamer: H200 versus H20 and Blackwell','https://www.pcgamer.com/hardware/graphics-cards/china-reportedly-approves-imports-of-nvidias-h200-gpu-but-the-us-government-may-cap-exports-to-individual-chinese-companies'],['Yahoo Finance: SE Asia halt and Huang','https://finance.yahoo.com/technology/ai/articles/nvidia-reportedly-halts-ai-chip-111743617.html']]},
+{id:'b3',l:'nv',x:315,y:396,d:'Assembly',t:'Server makers: Dell, Supermicro',s:'Told by Nvidia to stop SE Asia shipments',
+f:['Dell and Supermicro build servers around Nvidia chips.','Per the FT, they told buyers in Malaysia, Singapore, Thailand and Indonesia that Nvidia would block their shipments.'],
+src:[['Anadolu: Nvidia halts shipments to 4 countries','https://www.aa.com.tr/en/economy/nvidia-halts-chip-shipments-to-4-southeast-asian-countries-report/4138447']]},
+{id:'b4',l:'nv',x:315,y:590,d:'Nov 2026',t:'Nvidia tightens compliance',s:'Board security panel; neoclouds abroad must report for US audits',
+f:['Nvidia\'s board formed a panel to oversee national security and export-control compliance.','On 30 Nov Nvidia said neocloud providers outside the US must report information for US government audits.'],
+src:[['TweakTown: board panel on export compliance','https://www.tweaktown.com/news/114771/nvidia-stops-shipping-licensed-hopper-ai-chips-including-h200-to-china/index.html'],['Bloomberg via Yahoo: Israel deal and audit reporting','https://finance.yahoo.com/technology/ai/articles/israel-install-200-000-nvidia-170000871.html']]},
+{id:'c1',l:'mk',x:605,y:56,d:'17 Nov 2026',t:'China: H200 shipments stopped',s:'$2.4B sold in Q3; ~600,000 H200s held in Hong Kong',
+f:['Kress: "we are no longer shipping licensed Hopper data center products to China." No reason or end date given.','Beijing had restricted H200 imports to push domestic AI hardware.','Reuters reported about 600,000 H200s stored in Hong Kong awaiting Chinese approval.','Whether Beijing\'s import limits caused the halt is unclear in reporting.'],
+src:[['bdnews24 / Reuters: Nvidia stops US-approved chips','https://bdnews24.com/business/pyentjtvr9'],['TweakTown: Hopper halt','https://www.tweaktown.com/news/114771/nvidia-stops-shipping-licensed-hopper-ai-chips-including-h200-to-china/index.html'],['Digg summary of Reuters','https://digg.com/ai/mlz2gayc']]},
+{id:'c2',l:'mk',x:605,y:300,d:'26 Nov 2026 (reported)',t:'Southeast Asia: server pause',s:'Malaysia, Singapore, Thailand, Indonesia; no end date',
+f:['FT and WSJ: Nvidia told partners to pause server shipments to the four countries while it checks partners meet US export rules.','Chinese firms had been using Nvidia chips remotely from data centres in these countries.','Nvidia had not publicly confirmed the pause as of the weekend after.'],
+src:[['TechCrunch: Nvidia hits pause','https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia/'],['Windows Report: WSJ details','https://windowsreport.com/us-crackdown-on-chinas-ai-access-forces-nvidia-to-pause-southeast-asia-chip-shipments/'],['TECHi: pause reported, not confirmed','https://www.techi.com/nvidia-southeast-asia-server-pause-commerce-chip-rule-entity-list/']]},
+{id:'c3',l:'mk',x:605,y:540,d:'30 Nov 2026',t:'Israel: 200,000+ GPUs by 2030',s:'Blackwell and Rubin via Crusoe, Highrise AI, Nebius, SDS AI',
+f:['Nvidia says four partners will deploy more than 200,000 Blackwell and Rubin GPUs in Israel in phases through 2030.','SDS AI is adding 30,240 Rubin GPUs through 2027; Nebius has over 200 MW contracted in Israel.','Israel set a national target of about 300,000 GPUs.','Announced at Nvidia\'s AI Ecosystem Reception in Tel Aviv.'],
+src:[['Times of Israel','https://www.timesofisrael.com/nvidia-and-partners-to-deploy-over-200000-ai-chips-at-data-centers-in-israel-by-2030/'],['AI Affairs: partner details','https://www.aiaffairs.com/corporate/nvidia-partners-200000-ai-chips-israel-2030/'],['Jerusalem Post: AI factory','https://www.jpost.com/business-and-innovation/article-916624']]},
+{id:'d1',l:'cn',x:895,y:56,d:'Apr 2025',t:'Licensing on 7 rare earths',s:'Sm, Gd, Tb, Dy, Lu, Sc, Y; still in force',
+f:['Imposed shortly after US tariffs in April 2025.','Covers samarium, gadolinium, terbium, dysprosium, lutetium, scandium and yttrium.','This requirement was never part of the later suspension.'],
+src:[['Skillings: April licensing stays','https://www.skillings.net/china-extends-october-export-control-pause/'],['NBC News: China outlines controls','https://www.nbcnews.com/business/business-news/china-outlines-controls-exports-rare-earths-technology-rcna236712']]},
+{id:'d2',l:'cn',x:895,y:196,d:'9 Oct 2025',t:'REE controls aimed at chips',s:'5 more elements; 0.1% foreign rule; sub-14nm chips case by case',
+f:['MOFCOM added holmium, erbium, thulium and other elements plus processing equipment.','First Chinese use of a foreign direct product rule: goods with 0.1% or more Chinese rare earths need approval.','Licences for rare earths used in sub-14nm chips, advanced memory and chip tools reviewed case by case.','Widely reported as retaliation for US chip restrictions.'],
+src:[['CSIS: new rare earth and magnet restrictions','https://www.csis.org/analysis/chinas-new-rare-earth-and-magnet-restrictions-threaten-us-defense-supply-chains'],["Tom's Hardware: curbs hit 14nm and 256-layer","https://www.tomshardware.com/chinas-new-rare-earth-curbs-hit-14nm-and-256-layer-chipmaking"],['Business Standard: threat to US chips and AI','https://www.business-standard.com/world-news/china-restricts-rare-earth-exports-threatening-us-semiconductor-ai-growth-125101400180_1.html']]},
+{id:'d3',l:'cn',x:895,y:356,d:'Busan truce to now',t:'Controls suspended, short leash',s:'REE pause to 10 Jan 2027; Ga, Ge, Sb pause to 27 Jan 2027',
+f:['After the 30 Oct 2025 Busan summit, China suspended the Oct measures for a year.','Announcement 58 of 2026 keeps them suspended from 11 Nov 2026 to 10 Jan 2027.','The gallium, germanium and antimony pause was renewed for only 61 days, to 27 Jan 2027.'],
+src:[['Skillings: pause extended to 10 Jan','https://www.skillings.net/china-extends-october-export-control-pause/'],['VOA: critical minerals pause extended','https://www.voanews.com/a/china-extends-suspension-period-for-its-ban-on-export-of-critical-minerals-to-us-20261126/8228334.html'],['BISI: what the summit did not change','https://bisi.org.uk/reports/chinas-rare-earth-processing-dominance-and-what-the-trump-xi-summit-didnt-change']]},
+{id:'d4',l:'cn',x:895,y:500,d:'22 Jun 2026',t:'MP Materials, USA Rare Earth listed',s:'Retaliation for Pentagon 1260H list',
+f:['China put MP Materials, USA Rare Earth and eight other US entities on its export control list and barred 46 US firms from procurement.','Response to the Pentagon adding Alibaba, Baidu, BYD and others to its 1260H list.','Analysts called it largely symbolic; BofA saw little to no impact on MP.'],
+src:[['Al Jazeera: China adds 10 US firms','https://www.aljazeera.com/news/2026/6/22/china-adds-10-us-firms-including-rare-earth-miner-to-export-control-list'],['Mining.com: China blacklists MP, USAR','https://www.mining.com/china-blacklists-mp-materials-usa-rare-earth-in-critical-minerals-war/']]},
+{id:'d5',l:'cn',x:895,y:650,d:'17 Nov 2026',t:'Beijing vows countermeasures',s:'Against the remote-access rule; no new REE step reported yet',
+f:['MOFCOM voiced "strong dissatisfaction and firm opposition" and said it would take countermeasures if the US persists.','Foreign Ministry called the rule "typical economic coercion".','As of 1 Dec, reports show threats and dialogue calls, not a new rare earth measure.'],
+src:[['Global Times: MOFCOM vows countermeasures','https://www.globaltimes.cn/page/202611/1374476.shtml'],['AI Weekly / Bloomberg','https://aiweekly.co/alerts/china-vows-countermeasures-as-us-chip-rule-hits-five-nations']]},
+{id:'e1',l:'dc',x:315,y:790,d:'Inside the data centre',t:'GPUs train and run AI',s:'Racked in servers, rented by hyperscalers and neoclouds',
+f:['GPUs do the training and inference; servers from Dell and Supermicro house them.','Neoclouds rent compute to AI labs, which is why rules now follow where compute is used.'],
+src:[['Bloomberg via Yahoo: neoclouds explained','https://finance.yahoo.com/technology/ai/articles/israel-install-200-000-nvidia-170000871.html']]},
+{id:'e2',l:'dc',x:605,y:790,w:540,d:'Where REE come in',t:'NdFeB magnets keep AI cool and stored',s:'Fans, pumps, hard drives, backup power; Nd, Pr, Dy, Tb. China ~90% of processing and magnets',
+f:['Cooling fans and liquid-cooling pumps use NdFeB magnet motors, often with Dy and Tb.','Cooling is roughly 20% of a facility\'s electricity cost (Sprott).','Hard drive actuators and UPS backup systems also depend on rare earths.','IEA forecast: AI data centres take about 3% of magnet rare earths by 2030.'],
+src:[['Mining.com: AI a new REE demand driver','https://www.mining.com/?p=1210710'],['Rare Earth Exchanges: the cooling magnets','https://rareearthexchanges.com/news/ais-hidden-rare-earth-dependency-the-magnets-keeping-data-centers-cool/'],['Kitco: data centres and rare earths','https://www.kitco.com/opinion/2025-02-27/data-centers-growing-appetite-surging-demand-rare-earth-metals'],['IEA: rare earth elements','https://www.iea.org/reports/rare-earth-elements/executive-summary']]}
+];
+const E=[['a1','a2','eased'],['a2','c1','licences'],['b1','b2'],['b2','b3'],['b2','c1'],['b3','c2'],['b3','c3'],['a3','c2','licence needed'],['a4','c2'],['a3','b4'],['b4','c2','pause'],['a1','d2','retaliation'],['d2','d3'],['d1','d2'],['c1','d5'],['a3','d5','opposes'],['d3','e2','REE supply'],['d2','b1','fab inputs'],['e1','e2'],['b3','e1'],['c3','e1'],['a4','d4']];
+const bd=document.getElementById('bd'),sv=document.getElementById('sv'),pn=document.getElementById('pn');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+bd.insertAdjacentHTML('beforeend',lanes.map(([n,x,l])=>`<div class="lane" style="left:${x}px;background:${C[l]};color:${l==='nv'?'var(--bg)':'#fff'}">${n}</div>`).join('')+
+`<div class="lane" style="left:315px;top:752px;background:var(--dc)">Data centre and rare earths</div>`+
+N.map(n=>`<button class="node" id="${n.id}" style="left:${n.x}px;top:${n.y}px;--c:${C[n.l]};${n.w?'width:'+n.w+'px':''}"><span class="d">${esc(n.d)}</span><span class="t">${esc(n.t)}</span><span class="s">${esc(n.s)}</span></button>`).join(''));
+const box=id=>{const e=document.getElementById(id);return{x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}};
+const drawEdges=()=>{
+let out=`<defs>${Object.entries(C).map(([k,v])=>`<marker id="m${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:${v}"/></marker>`).join('')}</defs>`;
+E.forEach(([a,b,lab],i)=>{const A=box(a),B=box(b),na=N.find(n=>n.id===a);let x1,y1,x2,y2;
+const ov=A.x<B.x+B.w-40&&B.x<A.x+A.w-40;if(Math.abs(A.x-B.x)<40||ov){if(ov&&Math.abs(A.x-B.x)>=40){A.x=B.x=Math.max(A.x,B.x);A.w=B.w=Math.min(A.w,B.w)}x1=A.x+A.w/2;y1=A.y+A.h;x2=B.x+B.w/2;y2=B.y;if(B.y<A.y){y1=A.y;y2=B.y+B.h}}
+else if(B.x>A.x){x1=A.x+A.w;y1=A.y+A.h/2;x2=B.x;y2=B.y+B.h/2}else{x1=A.x;y1=A.y+A.h/2;x2=B.x+B.w;y2=B.y+B.h/2}
+const mx=(x1+x2)/2,my=(y1+y2)/2;const p=Math.abs(A.x-B.x)<40?`M${x1},${y1} L${x2},${y2}`:`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+out+=`<path class="edge flow" data-a="${a}" data-b="${b}" d="${p}" style="stroke:${C[na.l]}" marker-end="url(#m${na.l})"/>`;
+if(lab)out+=`<text class="elabel" x="${mx}" y="${my-6}" text-anchor="middle">${esc(lab)}</text>`});
+sv.innerHTML=out};
+const show=id=>{const n=N.find(x=>x.id===id);
+document.querySelectorAll('.node').forEach(e=>e.classList.toggle('on',e.id===id));
+sv.querySelectorAll('.edge').forEach(e=>{const hit=e.dataset.a===id||e.dataset.b===id;e.classList.toggle('hi',hit);e.classList.toggle('dim',!hit)});
+pn.innerHTML=`<div class="d" style="color:${C[n.l]}">${esc(n.d)}</div><h3>${esc(n.t)}</h3><ul>${n.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div class="src"><b>Sources</b>${n.src.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>`};
+bd.addEventListener('click',e=>{const b=e.target.closest('.node');if(b)show(b.id)});
+let rx=38,rz=-14,flat=false;const sc=document.getElementById('sc'),vp=document.getElementById('vp');
+const fit=()=>{const w=vp.clientWidth;const s=Math.min(w/1260,1);vp.style.setProperty('--vh',Math.max(420,Math.min(760,960*s+120))+'px');
+sc.style.transform=`translate(-50%,-50%) scale(${s})`;bd.style.transform=flat?'none':`rotateX(${rx}deg) rotateZ(${rz}deg)`};
+const ro=new ResizeObserver(fit);ro.observe(vp);
+const b3=document.getElementById('b3d'),bf=document.getElementById('bflat');
+const setFlat=v=>{flat=v;b3.setAttribute('aria-pressed',!v);bf.setAttribute('aria-pressed',v);fit()};
+b3.onclick=()=>{rx=38;rz=-14;setFlat(false)};bf.onclick=()=>setFlat(true);
+document.getElementById('bspin').onclick=()=>{rz-=45;setFlat(false)};
+let drag=null;
+vp.addEventListener('pointerdown',e=>{if(e.target.closest('.node'))return;drag={x:e.clientX,y:e.clientY,rx,rz};bd.classList.add('drag');vp.setPointerCapture(e.pointerId)});
+vp.addEventListener('pointermove',e=>{if(!drag)return;rz=drag.rz+(e.clientX-drag.x)*.3;rx=Math.max(0,Math.min(65,drag.rx-(e.clientY-drag.y)*.25));flat=false;b3.setAttribute('aria-pressed',true);bf.setAttribute('aria-pressed',false);fit()});
+const end=()=>{drag=null;bd.classList.remove('drag')};vp.addEventListener('pointerup',end);vp.addEventListener('pointercancel',end);
+drawEdges();show('c2');fit();
+document.fonts&&document.fonts.ready.then(()=>{drawEdges();show(document.querySelector('.node.on')?.id||'c2')});
+}
+</script>
+</body>
+</html>
